@@ -233,9 +233,22 @@ class FlashcardGenerator:
         json_start = -1
         json_end = -1
         brace_count = 0
+        in_string = False
+        escape = False
 
         for i, char in enumerate(text):
-            if char == "{":
+            if in_string:
+                if escape:
+                    escape = False
+                elif char == "\\":
+                    escape = True
+                elif char == '"':
+                    in_string = False
+                continue
+
+            if char == '"' and json_start != -1:
+                in_string = True
+            elif char == "{":
                 if json_start == -1:
                     json_start = i
                 brace_count += 1
@@ -433,9 +446,11 @@ def pdf_flashcards(pdf: str = None, num_cards: int = 32, chunk_size: int = 16):
         print(f"Error generating flashcards: {result['error']}")
         if "raw_response" in result:
             print(f"Raw AI response: {result['raw_response']}")
+        return
 
     # Convert to Anki
     from make_cards import convert_json_file_to_anki
 
-    convert_json_file_to_anki(output_file, pdf.replace(".pdf", "_flashcards.apkg"))
-    print(f"Anki file saved to: {pdf.replace('.pdf', '_flashcards.apkg')}")
+    apkg_file = pdf.replace(".pdf", "_flashcards.apkg")
+    if convert_json_file_to_anki(output_file, apkg_file):
+        print(f"Anki file saved to: {apkg_file}")

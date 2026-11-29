@@ -21,7 +21,7 @@ class JSONToAnkiConverter:
                 {
                     "name": "Card 1",
                     "qfmt": "{{Front}}",
-                    "afmt": "{{FmtText:Back}}",
+                    "afmt": "{{FrontSide}}<hr id=answer>{{Back}}",
                 },
             ],
             css="""
